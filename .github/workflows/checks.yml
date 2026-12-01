@@ -10,4 +10,4 @@ permissions:
   contents: read
 jobs:
   checks:
-    uses: open-eid/.github/.github/workflows/checks.yml@9a79743c8863d5acdf6bdcd68c8f7e38c30b4991 # master
+    uses: open-eid/.github/.github/workflows/checks.yml@504ccb0f68edfeeb2eaea849ade919cdb20e41aa # master
