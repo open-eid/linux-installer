@@ -122,7 +122,8 @@ test_sudo
 # 22.04     jammy   LTS   2027-04
 # 24.04     noble   LTS   2029-04
 # 26.04     resolute   LTS   2031-05
-LATEST_SUPPORTED_UBUNTU_CODENAME='resolute'
+# 26.10     stonking   LTS   2027-07
+LATEST_SUPPORTED_UBUNTU_CODENAME='stonking'
 
 # check if Debian or Ubuntu
 distro=$(lsb_release -is | tr '[:upper:]' '[:lower:]')
@@ -166,7 +167,7 @@ case $distro in
         utopic|vivid|wily|trusty|artful|cosmic|disco|xenial|eoan|groovy|hirsute|impish|bionic|zorin|kinetic|lunar|mantic|focal|oracular|plucky|questing)
           make_fail "Ubuntu $codename is not officially supported"
           ;;
-        jammy|noble|resolute)
+        jammy|noble|resolute|stonking)
           add_repository $codename
           ;;
         *)
@@ -219,6 +220,6 @@ echo
 echo "Thank you for using Estonian ID card!"
 read -p "Would you like to read instructions on how to configure browsers for using ID-card? (Y/n): " instructions
 case $instructions in
-    [Yy]*|"" ) xdg-open "https://www.id.ee/en/article/ubuntu-id-software-installation-updating-and-removal/#removing-mozilla-firefox";;
+    [Yy]*|"" ) xdg-open "https://www.id.ee/en/help-and-instructions/installing-and-using-software/user-guides-computer-id-software#linux";;
     * ) ;;
 esac
