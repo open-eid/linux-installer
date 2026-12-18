@@ -62,12 +62,19 @@ K2czbpReKw==
 -----END PGP PUBLIC KEY BLOCK-----
 """
 
+RIA_KEY_FPR=16A4D8047F6FD921EE24D3F9E9AB214DC6C83D68
+
 add_key() {
-  # keystring=`echo "$RIA_KEY" | gpg` # XXX: can't be automated, gpg always creates files on disk
-  keystring="0xC6C83D68 'RIA Software Signing Key <signing@ria.ee>'"
   echo "Adding key to trusted key set"
-  echo "$keystring"
-  echo "$RIA_KEY" | gpg --dearmor | sudo tee /usr/share/keyrings/ria-repository.gpg > /dev/null
+  echo "$RIA_KEY_FPR 'RIA Software Signing Key <signing@ria.ee>'"
+  keydir=$(mktemp -d)
+  echo "$RIA_KEY" | gpg --homedir "$keydir" --dearmor > "$keydir/ria-repository.gpg"
+  if ! gpg --homedir "$keydir" --quiet --show-keys --with-colons "$keydir/ria-repository.gpg" | grep -q "^fpr:::::::::$RIA_KEY_FPR:"; then
+    rm -rf "$keydir"
+    make_fail "RIA signing key does not match $RIA_KEY_FPR"
+  fi
+  sudo install -m 0644 -o root -g root "$keydir/ria-repository.gpg" /usr/share/keyrings/ria-repository.gpg
+  rm -rf "$keydir"
 }
 
 test_sudo() {
@@ -112,6 +119,10 @@ make_warn() {
 # check for Debian derivative.
 if ! command -v lsb_release>/dev/null; then
   make_fail "# Not a Debian Linux :("
+fi
+
+if ! command -v gpg>/dev/null; then
+  make_fail "gpg is missing\nInstall it with: sudo apt install gnupg"
 fi
 
 # we use sudo
