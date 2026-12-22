@@ -24,5 +24,6 @@ Description: This is eID Software metapackage
  web-eid - new Chrome / Firefox digital signature plugin
  qdigidoc4 - Estonian digital signing and ID card management application
  .
- Change Log (in English): https://www.id.ee/en/id-software/general-information/id-software-versions-info
- Muudatuste loetelu (in Estonian): https://www.id.ee/id-tarkvara/uldinfo/id-tarkvara-versioonide-info
+ Release notes in English and Estonian:
+  https://www.id.ee/en/id-software/general-information/id-software-versions-info
+  https://www.id.ee/id-tarkvara/uldinfo/id-tarkvara-versioonide-info
