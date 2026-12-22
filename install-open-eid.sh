@@ -110,7 +110,7 @@ make_warn() {
 ### Install Estonian ID card software
 
 # check for Debian derivative.
-if ! command -v lsb_release>/dev/null; then
+if [ ! -r /etc/os-release ]; then
   make_fail "# Not a Debian Linux :("
 fi
 
@@ -118,17 +118,21 @@ fi
 test_root
 test_sudo
 
-# version   name    LTS   supported until
-# 22.04     jammy   LTS   2027-04
-# 24.04     noble   LTS   2029-04
+# version   name       LTS   supported until
+# 22.04     jammy      LTS   2027-04
+# 24.04     noble      LTS   2029-04
 # 26.04     resolute   LTS   2031-05
-# 26.10     stonking   LTS   2027-07
-LATEST_SUPPORTED_UBUNTU_CODENAME='stonking'
+# 26.10     stonking         2027-07
+# Newer Ubuntu releases fall back to the latest published suite
+LATEST_PUBLISHED_UBUNTU_CODENAME='resolute'
 
 # check if Debian or Ubuntu
-distro=$(lsb_release -is | tr '[:upper:]' '[:lower:]')
-release=$(lsb_release -rs)
-codename=$(lsb_release -cs)
+# shellcheck source=/dev/null
+. /etc/os-release
+distro=${ID:-linux}
+release=${VERSION_ID:-}
+codename=${VERSION_CODENAME:-}
+ubuntu_codename=${UBUNTU_CODENAME:-$codename}
 
 case $distro in
    debian)
@@ -152,57 +156,34 @@ case $distro in
           ;;
       esac
       ;;
-   ubuntu|neon|zorin|tuxedo|pop)
-      case $distro in
-        neon|zorin|tuxedo)
-          make_warn "$distro is not officially supported; assuming that it is equivalent to Ubuntu"
-          ;;
-        pop)
-          make_warn "Pop!_OS is not officially supported; assuming that it is equivalent to Ubuntu"
-          ;;
-        *)
-          ;;
-      esac
+   ubuntu)
       case $codename in
         utopic|vivid|wily|trusty|artful|cosmic|disco|xenial|eoan|groovy|hirsute|impish|bionic|zorin|kinetic|lunar|mantic|focal|oracular|plucky|questing)
           make_fail "Ubuntu $codename is not officially supported"
           ;;
         jammy|noble|resolute|stonking)
-          add_repository $codename
+          add_repository "$codename"
           ;;
         *)
           make_warn "Ubuntu $codename is not officially supported"
-          make_warn "Trying to install packages from Ubuntu ${LATEST_SUPPORTED_UBUNTU_CODENAME} repository"
-          add_repository ${LATEST_SUPPORTED_UBUNTU_CODENAME}
+          make_warn "Trying to install packages from Ubuntu ${LATEST_PUBLISHED_UBUNTU_CODENAME} repository"
+          add_repository "$LATEST_PUBLISHED_UBUNTU_CODENAME"
           ;;
       esac
       ;;
-   linuxmint)
-      case $release in
-        22*)
-          make_warn "Linux Mint 22 is not officially supported"
-          make_warn "Trying to install packages from Ubuntu noble repository"
-          add_repository noble
+   linuxmint|elementary|pop|neon|zorin|tuxedo)
+      # Prefer the Ubuntu base codename when a known derivative provides one
+      case "$ubuntu_codename" in
+        jammy|noble|resolute|stonking)
+          make_warn "${NAME:-$distro} ${release:-unknown} is not officially supported"
+          make_warn "Trying to install packages from Ubuntu $ubuntu_codename repository"
+          add_repository "$ubuntu_codename"
           ;;
-        21*)
-          make_warn "Linux Mint 21 is not officially supported"
-          make_warn "Trying to install packages from Ubuntu jammy repository"
-          add_repository jammy
-          ;;
-        *)
-          make_fail "Linux Mint $release is not officially supported"
-          ;;
-      esac
-      ;;
-   elementary*os|elementary)
-      case $release in
-        7*)
-          make_warn "Elementary OS 7 is not officially supported"
-          make_warn "Trying to install packages from Ubuntu jammy repository"
-          add_repository jammy
+        "")
+          make_fail "Could not determine the Ubuntu base for $distro"
           ;;
         *)
-          make_fail "Elementary OS $release is not officially supported"
+          make_fail "${NAME:-$distro} ${release:-unknown} is not officially supported"
           ;;
       esac
       ;;
