@@ -179,6 +179,11 @@ case $distro in
       ;;
    linuxmint)
       case $release in
+        27|27.*)
+          make_warn "Linux Mint 27 is not officially supported"
+          make_warn "Trying to install packages from Ubuntu resolute repository"
+          add_repository resolute
+          ;;
         22*)
           make_warn "Linux Mint 22 is not officially supported"
           make_warn "Trying to install packages from Ubuntu noble repository"
